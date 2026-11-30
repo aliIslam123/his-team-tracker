@@ -77,14 +77,21 @@ export default function ImportHisBedsPage() {
   const cards = document.querySelectorAll('.bed-card');
   if(!cards.length){alert('❌ مفيش سراير في الصفحة');return;}
   const beds=[];
-  cards.forEach(c=>{const d=c.dataset;beds.push({
-    hospital_id:"${HOSPITAL_ID}",
-    bed_no:d.bedNumber||"",
-    location:d.roomNumber||"",
-    patient_name:d.currentPatient||"",
-    notes:"Status:"+d.status+"|LOS:"+d.los+"h|Type:"+d.bedType,
-    tasks:{}
-  });});
+  cards.forEach(c=>{
+    const d=c.dataset;
+    const m=(d.bedNumber||'').match(/\\d+$/);
+    const bedNo=m?parseInt(m[0],10):(parseInt(d.bedSid||'1',10)||1);
+    const vent=d.ventilator==='Yes'?' | Ventilator':'';
+    const mon=d.monitor==='Yes'?' | Monitor':'';
+    beds.push({
+      hospital_id:"${HOSPITAL_ID}",
+      bed_no:bedNo,
+      location:d.roomNumber||'General',
+      patient_name:d.currentPatient||'',
+      notes:"Bed Code: "+(d.bedNumber||"")+" | Status:"+(d.status||"")+"|LOS:"+(d.los||"0")+"h|Type:"+(d.bedType||"")+vent+mon,
+      tasks:{}
+    });
+  });
   copy(JSON.stringify(beds));
   alert('✅ تم نسخ بيانات '+beds.length+' سرير — الصقها في صفحة الاستيراد');
 })();`;

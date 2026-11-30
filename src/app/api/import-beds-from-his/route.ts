@@ -46,6 +46,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const parseBedInt = (val: unknown): number => {
+      if (typeof val === "number" && Number.isFinite(val)) return Math.round(val);
+      const str = String(val ?? "").trim();
+      const m = str.match(/\d+$/);
+      if (m) return parseInt(m[0], 10);
+      const anyNum = str.match(/\d+/);
+      if (anyNum) return parseInt(anyNum[0], 10);
+      return 1;
+    };
+
     // Upsert all beds — on conflict (hospital_id, location, bed_no) update patient_name + notes
     const res = await fetch(
       `${supabaseUrl}/rest/v1/bed_followups?on_conflict=hospital_id,location,bed_no`,
@@ -60,8 +70,8 @@ export async function POST(req: NextRequest) {
         body: JSON.stringify(
           beds.map((b) => ({
             hospital_id: b.hospital_id,
-            location: b.location,
-            bed_no: b.bed_no,
+            location: b.location || "General",
+            bed_no: parseBedInt(b.bed_no),
             patient_name: b.patient_name ?? "",
             notes: b.notes ?? "",
             tasks: b.tasks ?? {},
