@@ -4,6 +4,48 @@
 
 Internal tool for tracking staff registration on the hospital HIS. Field team members submit evaluations from a mobile-friendly public form; supervisors follow scores, follow-ups and escalations from the dashboard.
 
+---
+
+## 🌐 روابط الموقع الرسمية المباشرة (Live Deployment Links)
+
+**الرابط الأساسي للمشروع (Production URL):**  
+🔗 [https://his-team-tracker-app.vercel.app](https://his-team-tracker-app.vercel.app)
+
+| الصفحة / الوظيفة | الرابط المباشر |
+| :--- | :--- |
+| **لوحة التحكم الرئيسية (Dashboard)** | [https://his-team-tracker-app.vercel.app/dashboard](https://his-team-tracker-app.vercel.app/dashboard) |
+| **تسجيل الدخول (Login)** | [https://his-team-tracker-app.vercel.app/login](https://his-team-tracker-app.vercel.app/login) |
+| **نموذج التقييم العام (عين شمس)** | [https://his-team-tracker-app.vercel.app/h/ain-shams](https://his-team-tracker-app.vercel.app/h/ain-shams) |
+| **متابعة الأسرّة (Beds Tracker)** | [https://his-team-tracker-app.vercel.app/beds](https://his-team-tracker-app.vercel.app/beds) |
+| **دليل الموظفين (Staff Directory)** | [https://his-team-tracker-app.vercel.app/staff](https://his-team-tracker-app.vercel.app/staff) |
+| **إضافة موظف جديد** | [https://his-team-tracker-app.vercel.app/staff/new](https://his-team-tracker-app.vercel.app/staff/new) |
+| **سجل التقييمات (History)** | [https://his-team-tracker-app.vercel.app/history](https://his-team-tracker-app.vercel.app/history) |
+| **المتابعات (Follow-ups)** | [https://his-team-tracker-app.vercel.app/followups](https://his-team-tracker-app.vercel.app/followups) |
+| **التصعيدات (Escalations)** | [https://his-team-tracker-app.vercel.app/escalations](https://his-team-tracker-app.vercel.app/escalations) |
+| **التحليلات والإحصائيات (Analytics)** | [https://his-team-tracker-app.vercel.app/analytics](https://his-team-tracker-app.vercel.app/analytics) |
+| **استيراد الموظفين (Bulk Import)** | [https://his-team-tracker-app.vercel.app/import](https://his-team-tracker-app.vercel.app/import) |
+| **مركز الإشعارات (Notifications)** | [https://his-team-tracker-app.vercel.app/notifications](https://his-team-tracker-app.vercel.app/notifications) |
+| **سجل النشاط (Audit / Activity Log)** | [https://his-team-tracker-app.vercel.app/activity](https://his-team-tracker-app.vercel.app/activity) |
+| **إدارة المستشفيات (Admin Hospitals)** | [https://his-team-tracker-app.vercel.app/admin/hospitals](https://his-team-tracker-app.vercel.app/admin/hospitals) |
+| **إدارة المستخدمين (Admin Users)** | [https://his-team-tracker-app.vercel.app/admin/users](https://his-team-tracker-app.vercel.app/admin/users) |
+| **مقارنة المستشفيات (Admin Comparison)** | [https://his-team-tracker-app.vercel.app/admin/comparison](https://his-team-tracker-app.vercel.app/admin/comparison) |
+| **الإعدادات (Settings)** | [https://his-team-tracker-app.vercel.app/settings](https://his-team-tracker-app.vercel.app/settings) |
+| **تغيير كلمة المرور (Change Password)** | [https://his-team-tracker-app.vercel.app/change-password](https://his-team-tracker-app.vercel.app/change-password) |
+| **فحص صحة النظام (Health API Check)** | [https://his-team-tracker-app.vercel.app/api/health](https://his-team-tracker-app.vercel.app/api/health) |
+
+---
+
+## 🔑 بيانات قاعدة البيانات (Database Credentials & Setup)
+
+* **كلمة مرور قاعدة البيانات (Database Password):**
+  ```text
+  hisop@@@ai123
+  ```
+* **ملف الـ SQL الموحد لكافة الجداول والتهيئة:**
+  `supabase/full_setup.sql` (جاهز للتشغيل مباشرة في SQL Editor على Supabase).
+
+---
+
 ## كيف يعمل (How it works)
 
 | الصفحة | الوظيفة |
