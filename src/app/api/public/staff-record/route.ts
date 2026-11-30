@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
 
     const { data: staff, error: sErr } = await svc
       .from("staff_members")
-      .select("id, full_name, job_type, his_user_id, status, manual_score")
+      .select("id, full_name, job_type, his_user_id, registration_status, manual_score")
       .eq("id", staffId)
       .eq("hospital_id", hospitalId)
       .maybeSingle();
