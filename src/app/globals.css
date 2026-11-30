@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f3f6fa;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #0a4d8c;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e8f0;
+  --secondary-foreground: #0f172a;
+  --muted: #eef2f7;
+  --muted-foreground: #475569;
+  --accent: #e3eefa;
+  --accent-foreground: #0a4d8c;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #dfe5ee;
+  --input: #d3dbe7;
+  --ring: #0a4d8c;
+  --success: #16a34a;
+  --warning: #ea580c;
+  --info: #0284c7;
+  --radius: 0.625rem;
+}
+
+.dark {
+  --background: #0b1220;
+  --foreground: #e2e8f0;
+  --card: #111a2e;
+  --card-foreground: #e2e8f0;
+  --popover: #111a2e;
+  --popover-foreground: #e2e8f0;
+  --primary: #5aa9f0;
+  --primary-foreground: #0b1220;
+  --secondary: #1f2a44;
+  --secondary-foreground: #e2e8f0;
+  --muted: #1a2338;
+  --muted-foreground: #94a3b8;
+  --accent: #17335a;
+  --accent-foreground: #dbeafe;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #24324d;
+  --input: #24324d;
+  --ring: #60a5fa;
+  --success: #22c55e;
+  --warning: #fb923c;
+  --info: #38bdf8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+  --font-sans: var(--font-arabic), "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-arabic), "Segoe UI", Tahoma, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* Never let an image (logo, preview) force a horizontal scroll on a phone. */
+img { max-width: 100%; height: auto; }
+/* 16px inputs stop iOS Safari from zooming in when a field is focused. */
+input, select, textarea { font-size: 16px; }
+/* Flex children must be allowed to shrink instead of pushing the page wider. */
+header, main, aside, section, article { min-width: 0; }
+/* Faster, cleaner taps on touch screens (removes the 300ms double-tap delay). */
+button, a, input, select, textarea, label { touch-action: manipulation; }
+
+[dir="rtl"] { direction: rtl; text-align: right; }
+[dir="ltr"] { direction: ltr; text-align: left; }
+
+/* Print: only the element marked .print-area (e.g. the escalation letter) is printed */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; padding: 2rem; background: #fff; color: #000; }
+  .no-print { display: none !important; }
+}
+
+/* ---------- work-environment polish ---------- */
+::selection { background: color-mix(in srgb, var(--primary) 25%, transparent); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* One consistent look for every data table in the app. */
+main table { border-collapse: separate; border-spacing: 0; width: 100%; }
+main table thead th {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+main table thead tr { border-bottom: 1px solid var(--border); }
+main table tbody tr { transition: background-color 120ms; }
+main table tbody tr:hover { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+main table td, main table th { vertical-align: middle; }
+
+/* Thin, unobtrusive scrollbars for long lists and the sidebar. */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted-foreground) 40%, transparent) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
