@@ -54,6 +54,7 @@ export interface CreateUserInput {
   job_title?: string | null;
   role: Role;
   must_change_password: boolean;
+  password?: string;
 }
 
 export type UpdateUserInput = Partial<Pick<UserAccount, "full_name" | "job_title" | "role" | "is_active">> & {

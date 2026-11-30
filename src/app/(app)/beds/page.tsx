@@ -117,19 +117,94 @@ function GroupTools({ bed, group, onToday, onToggleAll }: { bed: BedRecord; grou
   );
 }
 
+function parseHisNotes(notes: string) {
+  const parts = notes.split("|").map((s) => s.trim()).filter(Boolean);
+  let bedCode = "";
+  let status = "";
+  let los = "";
+  let hasVent = false;
+  let hasMonitor = false;
+  const other: string[] = [];
+
+  for (const p of parts) {
+    if (p.startsWith("Bed Code:")) bedCode = p.replace("Bed Code:", "").trim();
+    else if (p.startsWith("Status:")) status = p.replace("Status:", "").trim();
+    else if (p.startsWith("LOS:")) los = p.replace("LOS:", "").trim();
+    else if (p === "Ventilator") hasVent = true;
+    else if (p === "Monitor") hasMonitor = true;
+    else if (!p.startsWith("Type:")) other.push(p);
+  }
+  return { bedCode, status, los, hasVent, hasMonitor, other: other.join(" · ") };
+}
+
 function BedIdentity({ bed }: { bed: BedRecord }) {
   const { t } = useLanguage();
+  const parsed = bed.notes ? parseHisNotes(bed.notes) : null;
+  const isOccupied = parsed?.status?.toLowerCase() === "occupied" || !!bed.patient_name;
+  const isAvailable = parsed?.status?.toLowerCase() === "available";
+
   return (
-    <div className="flex items-start gap-2">
-      <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: `hsl(${ownerHue(bed.owner_name)} 65% 50%)` }} aria-hidden />
-      <div className="min-w-0">
-        <p className="font-semibold leading-tight">
-          {t("beds_bed_label").replace("{n}", String(bed.bed_no))}
-          {bed.location && <span className="ms-2 text-xs font-normal text-muted-foreground" dir="ltr">{bed.location}</span>}
+    <div className="flex items-start gap-2.5">
+      <span
+        className="mt-1.5 h-3 w-3 shrink-0 rounded-full ring-2 ring-background"
+        style={{ backgroundColor: bed.owner_name ? `hsl(${ownerHue(bed.owner_name)} 65% 50%)` : "hsl(var(--muted-foreground) / 0.3)" }}
+        aria-hidden
+      />
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-bold leading-tight text-foreground">
+            {t("beds_bed_label").replace("{n}", String(bed.bed_no))}
+          </span>
+          {bed.location && (
+            <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground" dir="ltr">
+              {bed.location.replace(/_/g, " ")}
+            </span>
+          )}
+          {isAvailable && (
+            <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
+              متاح
+            </span>
+          )}
+          {!isAvailable && isOccupied && parsed?.status && (
+            <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold text-destructive">
+              مشغول
+            </span>
+          )}
+        </div>
+
+        <p className={cn("text-sm font-medium leading-snug", !bed.patient_name && "italic text-muted-foreground")}>
+          {bed.patient_name || t("beds_no_patient")}
         </p>
-        <p className={cn("text-sm leading-snug", !bed.patient_name && "italic text-muted-foreground")}>{bed.patient_name || t("beds_no_patient")}</p>
-        {bed.owner_name && <p className="text-xs text-muted-foreground">{bed.owner_name}</p>}
-        {bed.notes && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{bed.notes}</p>}
+
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          {bed.owner_name && (
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+              style={{
+                backgroundColor: `hsl(${ownerHue(bed.owner_name)} 65% 50% / 0.14)`,
+                color: `hsl(${ownerHue(bed.owner_name)} 65% 35%)`,
+              }}
+            >
+              👤 {bed.owner_name}
+            </span>
+          )}
+          {parsed?.los && (
+            <span className="rounded bg-muted/70 px-1.5 py-0.5 text-[11px] text-muted-foreground" dir="ltr">
+              ⏱ {parsed.los}
+            </span>
+          )}
+          {parsed?.hasVent && (
+            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+              Ventilator
+            </span>
+          )}
+          {parsed?.hasMonitor && (
+            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+              Monitor
+            </span>
+          )}
+          {parsed?.other && <span className="text-xs text-muted-foreground">{parsed.other}</span>}
+        </div>
       </div>
     </div>
   );

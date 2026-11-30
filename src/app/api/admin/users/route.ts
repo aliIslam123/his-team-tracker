@@ -45,7 +45,9 @@ export async function POST(request: NextRequest) {
     if (caller.role !== "super_admin" && caller.hospital_id !== hospitalId) throw new ApiError(403, "not_allowed");
     if (!assignableRoles(caller.role).includes(role as Role)) throw new ApiError(403, "not_allowed");
 
-    const password = generatePassword();
+    const customPassword = typeof body.password === "string" ? body.password.trim() : "";
+    if (customPassword && customPassword.length < 8) throw new ApiError(400, "password_too_short");
+    const password = customPassword || generatePassword();
     const { data: created, error: createErr } = await svc.auth.admin.createUser({
       email: internalEmail(username),
       password,

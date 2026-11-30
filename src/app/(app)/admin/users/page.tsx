@@ -75,7 +75,7 @@ function PasswordDialog({ password, onClose }: { password: string | null; onClos
 export default function UsersAdminPage() {
   const allowed = useRequirePermission("users.manage");
   const { t } = useLanguage();
-  const { isSuper, profile, role, hospitals } = useUser();
+  const { isSuper, profile, role, hospitals, mode } = useUser();
   // supervisor → members · hospital_admin → supervisors + members · super_admin → every role
   const roleOptions: Role[] = assignableRoles(role);
   const isSupervisorOnly = role === "supervisor";
@@ -92,7 +92,7 @@ export default function UsersAdminPage() {
 
   const [createOpen, setCreateOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ username: "", full_name: "", job_title: "", role: "member" as Role, must_change_password: true });
+  const [form, setForm] = useState({ username: "", full_name: "", job_title: "", role: "member" as Role, must_change_password: false, password: "" });
   const [shownPassword, setShownPassword] = useState<string | null>(null);
   const [edit, setEdit] = useState<UserAccount | null>(null);
   const [permState, setPermState] = useState<Record<string, boolean>>({});
@@ -112,9 +112,10 @@ export default function UsersAdminPage() {
         job_title: form.job_title.trim() || null,
         role: form.role,
         must_change_password: form.must_change_password,
+        ...(form.password.trim() ? { password: form.password.trim() } : {}),
       });
       setCreateOpen(false);
-      setForm({ username: "", full_name: "", job_title: "", role: "member", must_change_password: true });
+      setForm({ username: "", full_name: "", job_title: "", role: "member", must_change_password: false, password: "" });
       setShownPassword(res.password);
       reload();
     } catch (err) {
@@ -183,7 +184,7 @@ export default function UsersAdminPage() {
     <div className="p-4 md:p-6">
       <PageHeader
         title={t("users")}
-        description={t("demo_users_hint")}
+        description={mode === "demo" ? t("demo_users_hint") : t("live_users_hint")}
         actions={
           <Button onClick={() => setCreateOpen(true)} disabled={!effectiveHospital}>
             <Plus className="h-4 w-4" /> {t("add_user")}
@@ -284,6 +285,10 @@ export default function UsersAdminPage() {
             <div className="space-y-1">
               <Label htmlFor="u-title">{t("job_title")}</Label>
               <Input id="u-title" value={form.job_title} onChange={(e) => setForm({ ...form, job_title: e.target.value })} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="u-pass">{t("optional_password_hint")}</Label>
+              <Input id="u-pass" type="text" dir="ltr" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="••••••••" autoComplete="new-password" />
             </div>
             <div className="space-y-1">
               <Label>{t("select_role")}</Label>

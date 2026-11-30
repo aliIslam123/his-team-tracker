@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { CheckCircle2, Moon, Plus, Search, Sun } from "lucide-react";
+import { CheckCircle2, History, Moon, Plus, Search, Sun } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { useUser } from "@/components/providers/user-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getRepo } from "@/lib/repo";
 import { EVAL_OPTIONS, normalizeEgyptPhone, type EvalGroup } from "@/lib/evaluation";
 import { JOB_TYPES } from "@/lib/validations";
@@ -18,6 +20,31 @@ import { errorKey } from "@/lib/errors";
 import { todayISO } from "@/lib/format";
 import type { JobType, PublicStats, StaffLite } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+interface StaffRecordData {
+  staff: {
+    id: string;
+    full_name: string;
+    job_type: string;
+    his_user_id: string | null;
+    status: string;
+    manual_score: number | null;
+  };
+  summary: {
+    total: number;
+    positiveCount: number;
+    negativeCount: number;
+    totalPoints: number;
+  };
+  evaluations: {
+    id: string;
+    outcome: string;
+    eligible_points: number;
+    notes: string | null;
+    reporter_name: string;
+    created_at: string;
+  }[];
+}
 
 const DRAFT_KEY = "his_form_draft";
 const EVALUATOR_KEY = "his_evaluator";
@@ -59,6 +86,11 @@ export default function HospitalEvaluationPage() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [stats, setStats] = useState<PublicStats>({ total: 0, registered: 0, pending: 0, review: 0 });
+  const [recordPopup, setRecordPopup] = useState<{ open: boolean; loading: boolean; data: StaffRecordData | null }>({
+    open: false,
+    loading: false,
+    data: null,
+  });
   const hydrated = useRef(false);
 
   /* ---- restore evaluator identity + unsent draft ---- */
@@ -149,9 +181,10 @@ export default function HospitalEvaluationPage() {
     if (followup && !followupDate) { toast.error(t("followup_date_required")); return; }
 
     setSubmitting(true);
+    const evaluatedStaff = selectedStaff;
     try {
       await getRepo().submitEvaluationPublic(slug, {
-        staffId: selectedStaff.id,
+        staffId: evaluatedStaff.id,
         reporterName: evaluatorName.trim(),
         reporterPhone: phone,
         result,
@@ -159,11 +192,27 @@ export default function HospitalEvaluationPage() {
         followupDate: followup ? followupDate : null,
         followupNote: followup ? followupNote.trim() || null : null,
       });
-      setSuccess(true);
+      toast.success(t("eval_submitted"));
       setResult(""); setNotes(""); setFollowup(false); setFollowupDate(""); setFollowupNote("");
       setSelectedStaff(null);
       try { localStorage.removeItem(DRAFT_KEY); } catch {}
       refreshStats();
+
+      // Open the staff evaluation record popup
+      setRecordPopup({ open: true, loading: true, data: null });
+      try {
+        const recRes = await fetch(`/api/public/staff-record?slug=${encodeURIComponent(slug)}&staffId=${encodeURIComponent(evaluatedStaff.id)}`);
+        if (recRes.ok) {
+          const recData = (await recRes.json()) as StaffRecordData;
+          setRecordPopup({ open: true, loading: false, data: recData });
+        } else {
+          setRecordPopup({ open: false, loading: false, data: null });
+          setSuccess(true);
+        }
+      } catch {
+        setRecordPopup({ open: false, loading: false, data: null });
+        setSuccess(true);
+      }
     } catch (err) {
       toast.error(t(errorKey(err)));
     } finally {
@@ -361,6 +410,89 @@ export default function HospitalEvaluationPage() {
       <footer className="border-t py-3 text-center text-xs text-muted-foreground no-print">
         created by Ali Abuelsoud and Ismail Ali
       </footer>
+
+      {/* Staff Evaluation Record Popup */}
+      <Dialog open={recordPopup.open} onOpenChange={(open) => setRecordPopup((p) => ({ ...p, open }))}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-lg">
+              <CheckCircle2 className="h-5 w-5 text-success shrink-0" />
+              <span>{ar ? "تم تسجيل التقييم — سجل الموظف" : "Evaluation Saved — Staff Record"}</span>
+            </DialogTitle>
+            {recordPopup.data && (
+              <DialogDescription className="pt-1 text-start">
+                <span className="font-semibold text-foreground">{recordPopup.data.staff.full_name}</span>
+                {" · "}
+                <span>{t(recordPopup.data.staff.job_type)}</span>
+                {recordPopup.data.staff.his_user_id && (
+                  <span className="ms-2 font-mono text-xs" dir="ltr">({recordPopup.data.staff.his_user_id})</span>
+                )}
+              </DialogDescription>
+            )}
+          </DialogHeader>
+
+          {recordPopup.loading ? (
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              {ar ? "جاري تحميل سجل الموظف..." : "Loading staff record..."}
+            </div>
+          ) : recordPopup.data ? (
+            <div className="space-y-4">
+              {/* Summary metrics */}
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-lg border bg-muted/40 p-2.5">
+                  <p className="text-[11px] text-muted-foreground">{ar ? "إجمالي التقييمات" : "Total"}</p>
+                  <p className="text-lg font-bold">{recordPopup.data.summary.total}</p>
+                </div>
+                <div className="rounded-lg border bg-success/10 p-2.5">
+                  <p className="text-[11px] text-success">{ar ? "إيجابي" : "Positive"}</p>
+                  <p className="text-lg font-bold text-success">{recordPopup.data.summary.positiveCount}</p>
+                </div>
+                <div className="rounded-lg border bg-destructive/10 p-2.5">
+                  <p className="text-[11px] text-destructive">{ar ? "سلبي" : "Negative"}</p>
+                  <p className="text-lg font-bold text-destructive">{recordPopup.data.summary.negativeCount}</p>
+                </div>
+              </div>
+
+              {/* Recent evaluation history */}
+              <div className="space-y-2">
+                <h4 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                  <History className="h-3.5 w-3.5" />
+                  {ar ? "آخر التقييمات المسجلة" : "Recent Evaluations"}
+                </h4>
+                <div className="max-h-60 space-y-2 overflow-y-auto pe-1">
+                  {recordPopup.data.evaluations.map((ev) => {
+                    const opt = EVAL_OPTIONS.find((o) => o.value === ev.outcome);
+                    const pts = Number(ev.eligible_points) || 0;
+                    return (
+                      <div key={ev.id} className="rounded-lg border bg-card p-2.5 text-xs space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold">
+                            {opt ? (ar ? opt.ar : opt.en) : ev.outcome}
+                          </span>
+                          <Badge variant={pts > 0 ? "success" : pts < 0 ? "destructive" : "secondary"}>
+                            {pts > 0 ? `+${pts}` : pts}
+                          </Badge>
+                        </div>
+                        {ev.notes && <p className="text-muted-foreground">{ev.notes}</p>}
+                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                          <span>{ar ? "المقيّم:" : "By:"} {ev.reporter_name}</span>
+                          <span dir="ltr">{new Date(ev.created_at).toLocaleDateString(ar ? "ar-EG" : "en-US")}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          <DialogFooter>
+            <Button onClick={() => setRecordPopup((p) => ({ ...p, open: false }))} className="w-full">
+              {t("submit_another")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
