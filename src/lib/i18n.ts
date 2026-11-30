@@ -331,6 +331,7 @@ export const translations = {
     err_duplicate_his_id: "ID الموظف مستخدم لموظف آخر",
     err_not_allowed: "غير مسموح لك بهذا الإجراء",
     beds: "متابعة الأسرّة",
+    import_his_beds: "استيراد السراير من HIS",
     beds_desc: "تابع تسجيل الأطباء والتمريض على السيستم لكل سرير. اضغط على الخانة لتحديدها كمكتملة.",
     beds_stat_total: "عدد الأسرّة",
     beds_stat_doctors: "تسجيل الأطباء مكتمل",

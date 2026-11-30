@@ -35,6 +35,7 @@ const GROUPS: NavGroup[] = [
       { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
       { href: "/followups", key: "followups", icon: CalendarClock },
       { href: "/beds", key: "beds", icon: BedDouble },
+      { href: "/beds/import-his", key: "import_his_beds", icon: FileText, permission: "data.sensitive" },
       { href: "/staff", key: "staff_directory", icon: Users },
       { href: "/history", key: "history", icon: ClipboardList },
       { href: "/notifications", key: "notifications", icon: Bell },
