@@ -461,7 +461,7 @@ export default function HospitalEvaluationPage() {
                 </h4>
                 <div className="max-h-60 space-y-2 overflow-y-auto pe-1">
                   {recordPopup.data.evaluations.map((ev) => {
-                    const opt = EVAL_OPTIONS.find((o) => o.value === ev.outcome);
+                    const opt = EVAL_OPTIONS.find((o) => o.id === ev.outcome);
                     const pts = Number(ev.eligible_points) || 0;
                     return (
                       <div key={ev.id} className="rounded-lg border bg-card p-2.5 text-xs space-y-1">
