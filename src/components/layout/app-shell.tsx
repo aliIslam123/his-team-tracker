@@ -25,9 +25,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <Sidebar />
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden no-print" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 md:hidden no-print" role="dialog" aria-modal="true" aria-label={t("menu")}>
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <div className="absolute inset-y-0 start-0 w-64 max-w-[85vw] bg-card shadow-xl">
+          <div className="absolute inset-y-0 start-0 w-72 max-w-[88vw] bg-card shadow-xl">
             <SidebarContent onNavigate={() => setMobileOpen(false)} />
           </div>
         </div>

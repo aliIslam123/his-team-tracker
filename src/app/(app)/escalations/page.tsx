@@ -43,7 +43,7 @@ export default function EscalationsPage() {
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", tab === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-11 rounded-full border px-4 py-1.5 text-sm", tab === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
           >
             {t(`esc_tab_${k}`)}
           </button>
@@ -55,11 +55,11 @@ export default function EscalationsPage() {
             <ul className="divide-y">
               {list.map((e) => (
                 <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div>
-                    <Link href={`/staff/${e.staff_member_id}`} className="font-medium hover:underline">{e.staff_name}</Link>
+                  <div className="min-w-0">
+                    <Link href={`/staff/${e.staff_member_id}`} className="break-words font-medium hover:underline">{e.staff_name}</Link>
                     <p className="text-sm text-muted-foreground">{e.job_type} — {formatDateTime(e.created_at, lang)}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <ScoreBadge score={e.total_points} />
                     <EscalationStatusBadge status={e.status} />
                     <Link href={`/escalations/${e.id}`}><Button size="sm" variant="outline">{t("view")}</Button></Link>

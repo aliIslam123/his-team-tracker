@@ -66,13 +66,13 @@ export default function EvaluationsHistoryPage() {
       />
       <Card>
         <CardHeader>
-          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
             <div className="relative flex-1">
               <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input className="ps-9" aria-label={t("search")} placeholder={t("search_history_placeholder")} value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
             </div>
             <Select value={group} onValueChange={(v) => { setGroup(v); setPage(0); }}>
-              <SelectTrigger className="md:w-44" aria-label={t("outcome")}><SelectValue /></SelectTrigger>
+              <SelectTrigger className="xl:w-44" aria-label={t("outcome")}><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t("all_results")}</SelectItem>
                 <SelectItem value="positive">{t("group_positive")}</SelectItem>
@@ -80,8 +80,8 @@ export default function EvaluationsHistoryPage() {
                 <SelectItem value="neutral">{t("group_neutral")}</SelectItem>
               </SelectContent>
             </Select>
-            <Input type="date" className="md:w-40" aria-label={t("date_from")} value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
-            <Input type="date" className="md:w-40" aria-label={t("date_to")} value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} />
+            <Input type="date" className="xl:w-40" aria-label={t("date_from")} value={from} onChange={(e) => { setFrom(e.target.value); setPage(0); }} />
+            <Input type="date" className="xl:w-40" aria-label={t("date_to")} value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} />
           </div>
         </CardHeader>
         <CardContent>
@@ -93,8 +93,27 @@ export default function EvaluationsHistoryPage() {
             <EmptyState text={t("no_evaluations")} />
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+              <div className="space-y-3 xl:hidden">
+                {shown.map((e) => (
+                  <article key={e.id} className="rounded-lg border bg-card p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <Link href={`/staff/${e.staff_member_id}`} className="break-words font-semibold hover:underline">{e.staff_name}</Link>
+                        <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(e.created_at, lang)}</p>
+                      </div>
+                      <ResultBadge id={e.result} />
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+                      <span className="min-w-0 break-words">{e.reporter_name}</span>
+                      <PointsBadge points={e.points} />
+                    </div>
+                    {canManage && e.reporter_phone && <p className="mt-2 text-sm" dir="ltr">{e.reporter_phone}</p>}
+                    {e.notes && <p className="mt-2 break-words text-sm text-muted-foreground">{e.notes}</p>}
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto xl:block">
+                <table className="min-w-[820px] text-sm">
                   <thead>
                     <tr className="border-b text-muted-foreground">
                       <th className="p-2 text-start">{t("date_time")}</th>

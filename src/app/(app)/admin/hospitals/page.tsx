@@ -93,7 +93,7 @@ export default function HospitalsAdminPage() {
   };
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="space-y-4">
       <PageHeader
         title={t("hospitals")}
         description={t("hospital_slug_hint")}
@@ -109,8 +109,39 @@ export default function HospitalsAdminPage() {
       ) : !hospitals || hospitals.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="overflow-x-auto rounded-lg border bg-card">
-          <table className="w-full text-sm">
+        <>
+        <div className="space-y-3 xl:hidden">
+          {hospitals.map((h) => (
+            <article key={h.id} className="rounded-lg border bg-card p-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="break-words font-semibold">{h.name}</p>
+                  <p className="mt-1 break-all font-mono text-xs text-muted-foreground" dir="ltr">{h.slug}</p>
+                </div>
+                <Badge variant={h.is_active ? "success" : "secondary"}>{h.is_active ? t("hospital_active") : t("hospital_inactive")}</Badge>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+                <code className="min-w-0 flex-1 break-all rounded bg-muted px-2 py-1 text-xs" dir="ltr">/h/{h.slug}</code>
+                <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" onClick={() => copyLink(h)} aria-label={t("copy")}>
+                  <Copy className="h-4 w-4" />
+                </Button>
+                <Link href={`/h/${h.slug}`} target="_blank" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md hover:bg-accent" aria-label={t("view")}>
+                  <ExternalLink className="h-4 w-4" />
+                </Link>
+              </div>
+              <div className="mt-3 grid gap-2 border-t pt-3 sm:grid-cols-2">
+                <Button type="button" variant="outline" onClick={() => { setEdit(h); setEditName(h.name); }}>
+                  <Pencil className="h-4 w-4" /> {t("edit")}
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setToggle(h)}>
+                  {h.is_active ? t("hospital_disable") : t("hospital_enable")}
+                </Button>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="hidden overflow-x-auto rounded-lg border bg-card xl:block">
+          <table className="min-w-[820px] text-sm">
             <thead className="border-b bg-muted/50 text-start text-xs text-muted-foreground">
               <tr>
                 <th className="p-3 text-start">{t("hospital_name")}</th>
@@ -154,6 +185,7 @@ export default function HospitalsAdminPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {/* add */}

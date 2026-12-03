@@ -181,7 +181,7 @@ export default function UsersAdminPage() {
   };
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="space-y-4">
       <PageHeader
         title={t("users")}
         description={mode === "demo" ? t("demo_users_hint") : t("live_users_hint")}
@@ -220,8 +220,47 @@ export default function UsersAdminPage() {
       ) : !users || users.length === 0 ? (
         <EmptyState text={t("no_users")} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border bg-card">
-          <table className="w-full text-sm">
+        <>
+        <div className="space-y-3 xl:hidden">
+          {users.map((u) => (
+            <article key={u.id} className={`rounded-lg border bg-card p-3 ${u.is_active ? "" : "opacity-60"}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="break-words font-semibold">{u.full_name}</p>
+                  <p className="mt-1 break-all font-mono text-xs text-muted-foreground" dir="ltr">{u.username ?? "—"}</p>
+                </div>
+                <Badge variant={u.is_active ? "success" : "secondary"}>{u.is_active ? t("active") : t("inactive")}</Badge>
+              </div>
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 text-sm">
+                <div>
+                  <dt className="text-xs text-muted-foreground">{t("job_title")}</dt>
+                  <dd className="break-words">{u.job_title ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">{t("role")}</dt>
+                  <dd className="break-words">{t(ROLE_KEYS[u.role])}</dd>
+                </div>
+              </dl>
+              <div className="mt-3 grid gap-2 border-t pt-3 sm:grid-cols-3">
+                {u.id !== profile?.id && canManageAccountOf(role, u.role) ? (
+                  <>
+                    <Button type="button" variant="outline" size="sm" className="w-full whitespace-normal text-center" onClick={() => openEdit(u)}>
+                      <Pencil className="h-4 w-4" /> {t("edit")}
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" className="w-full whitespace-normal text-center" onClick={() => setResetTarget(u)}>
+                      <KeyRound className="h-4 w-4" /> {t("reset_password")}
+                    </Button>
+                    <Button type="button" variant={u.is_active ? "ghost" : "outline"} size="sm" className="w-full whitespace-normal text-center" onClick={() => setDeactivate(u)}>
+                      <UserRound className="h-4 w-4" /> {u.is_active ? t("deactivate") : t("activate")}
+                    </Button>
+                  </>
+                ) : <span className="text-xs text-muted-foreground">—</span>}
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="hidden overflow-x-auto rounded-lg border bg-card xl:block">
+          <table className="min-w-[900px] text-sm">
             <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
               <tr>
                 <th className="p-3 text-start">{t("username")}</th>
@@ -264,6 +303,7 @@ export default function UsersAdminPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {/* create account */}

@@ -47,9 +47,9 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
       {/* super_admin only: which hospital's data is being viewed */}
       {isSuper && hospitals.length > 0 && (
         <Select value={scope ?? hospitals[0].id} onValueChange={(v) => setScope(v)}>
-          <SelectTrigger className="h-9 w-28 gap-1 sm:w-44" aria-label={t("hospital")}>
+          <SelectTrigger className="h-9 w-10 gap-0 px-2 sm:w-44 sm:gap-1 sm:px-3" aria-label={t("hospital")}>
             <Building2 className="h-4 w-4 shrink-0" />
-            <SelectValue />
+            <span className="hidden min-w-0 sm:inline"><SelectValue /></span>
           </SelectTrigger>
           <SelectContent>
             {hospitals.map((h) => (

@@ -92,6 +92,9 @@ body {
   font-size: 16px;
   line-height: 1.6;
   overflow-x: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
 }
 /* Never let an image (logo, preview) force a horizontal scroll on a phone. */
@@ -137,6 +140,10 @@ main table td, main table th { vertical-align: middle; }
 
 /* Thin, unobtrusive scrollbars for long lists and the sidebar. */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted-foreground) 40%, transparent) transparent; }
+[class~="overflow-x-auto"], [class~="overflow-auto"] {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

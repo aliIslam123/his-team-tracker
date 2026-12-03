@@ -47,8 +47,34 @@ export default function ActivityLogPage() {
         </CardHeader>
         <CardContent>
           {filtered.length === 0 ? <EmptyState /> : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <>
+              <div className="space-y-3 xl:hidden">
+                {filtered.map((a) => (
+                  <article key={a.id} className="rounded-lg border bg-card p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="text-xs text-muted-foreground">{formatDateTime(a.created_at, lang)}</div>
+                      <Badge variant="secondary">{a.action}</Badge>
+                    </div>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 text-sm">
+                      <div>
+                        <dt className="text-xs text-muted-foreground">{t("audit_entity")}</dt>
+                        <dd className="break-words">{a.entity_type}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">{t("audit_actor")}</dt>
+                        <dd className="break-words">{a.actor_name ?? t("public_form")}</dd>
+                      </div>
+                    </dl>
+                    {(a.new_values || a.reason) && (
+                      <p className="mt-3 break-all border-t pt-3 text-xs text-muted-foreground" dir="ltr">
+                        {summarize(a.new_values)}{a.reason ? ` — ${a.reason}` : ""}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto xl:block">
+              <table className="min-w-[760px] text-sm">
                 <thead>
                   <tr className="border-b text-muted-foreground">
                     <th className="p-2 text-start">{t("audit_timestamp")}</th>
@@ -70,7 +96,8 @@ export default function ActivityLogPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

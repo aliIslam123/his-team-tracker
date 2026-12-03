@@ -169,7 +169,7 @@ export default function ImportHisBedsPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="max-h-72 overflow-auto rounded-md border">
-              <table className="w-full text-sm">
+              <table className="min-w-[640px] text-sm">
                 <thead className="sticky top-0 bg-card">
                   <tr className="border-b text-muted-foreground text-xs">
                     <th className="p-2 text-start">#</th>

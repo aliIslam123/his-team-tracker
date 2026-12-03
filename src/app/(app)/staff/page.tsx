@@ -146,27 +146,27 @@ export default function StaffPage() {
       />
       <Card>
         <CardHeader>
-          <div className="flex flex-col gap-3 md:flex-row">
+          <div className="flex flex-col gap-3 xl:flex-row">
             <div className="relative flex-1">
               <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input className="ps-9" aria-label={t("search")} placeholder={t("search_staff_placeholder")} value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <Select value={job} onValueChange={setJob}>
-              <SelectTrigger className="md:w-44" aria-label={t("job_type")}><SelectValue /></SelectTrigger>
+              <SelectTrigger className="xl:w-44" aria-label={t("job_type")}><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t("all_job_types")}</SelectItem>
                 {JOB_TYPES.map((j) => <SelectItem key={j} value={j}>{j}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={dept} onValueChange={setDept}>
-              <SelectTrigger className="md:w-44" aria-label={t("department")}><SelectValue /></SelectTrigger>
+              <SelectTrigger className="xl:w-44" aria-label={t("department")}><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t("all_departments")}</SelectItem>
                 {(data?.departments ?? []).map((d) => <SelectItem key={d.id} value={d.id}>{lang === "ar" ? d.name_ar : d.name_en}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={status} onValueChange={(v) => setStatus(v as StatusFilter)}>
-              <SelectTrigger className="md:w-48" aria-label={t("status")}><SelectValue /></SelectTrigger>
+              <SelectTrigger className="xl:w-48" aria-label={t("status")}><SelectValue /></SelectTrigger>
               <SelectContent>
                 {STATUS_FILTERS.map((f) => <SelectItem key={f} value={f}>{t(`filter_${f}`)}</SelectItem>)}
               </SelectContent>
@@ -182,7 +182,49 @@ export default function StaffPage() {
             <EmptyState />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="space-y-3 xl:hidden">
+                {shown.map((s) => (
+                  <article key={s.id} className="rounded-lg border bg-card p-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <Link href={`/staff/${s.id}`} className="break-words font-semibold hover:underline">{s.full_name}</Link>
+                        <div className="mt-1 flex flex-wrap gap-1.5">
+                          {s.needs_review && <Badge variant="warning">{t("needs_verification")}</Badge>}
+                          {!s.is_active && <Badge variant="secondary">{t("inactive")}</Badge>}
+                          <RegistrationBadge status={s.registration_status} />
+                        </div>
+                      </div>
+                      <ScoreBadge score={s.manual_score} />
+                    </div>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 text-sm">
+                      <div>
+                        <dt className="text-xs text-muted-foreground">{t("job_type")}</dt>
+                        <dd className="break-words">{s.job_type}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">{t("department")}</dt>
+                        <dd className="break-words">{(lang === "ar" ? s.department?.name_ar : s.department?.name_en) || "-"}</dd>
+                      </div>
+                      <div className="col-span-2">
+                        <dt className="text-xs text-muted-foreground">{t("his_user_id")}</dt>
+                        <dd dir="ltr" className="text-start">{s.his_user_id || "-"}</dd>
+                      </div>
+                    </dl>
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 sm:flex sm:flex-wrap">
+                      <Link href={`/staff/${s.id}`} className="col-span-2 sm:col-span-1">
+                        <Button size="sm" variant="outline" className="w-full">{t("view_profile")}</Button>
+                      </Link>
+                      {canSensitive && (
+                        <Button size="sm" variant="destructive" className="whitespace-normal text-center" onClick={() => setClearTarget(s)}>{t("reset_evaluations")}</Button>
+                      )}
+                      {canSensitive && s.manual_score !== 0 && (
+                        <Button size="sm" variant="outline" className="whitespace-normal text-center" onClick={() => setResetTarget(s)}>{t("reset_score")}</Button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto xl:block">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b text-muted-foreground">

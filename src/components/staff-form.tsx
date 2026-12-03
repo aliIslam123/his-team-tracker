@@ -117,9 +117,9 @@ export function StaffForm({ initial, busy, onSubmit, onCancel }: Props) {
           {t("is_active")}
         </label>
       )}
-      <div className="flex gap-2">
-        <Button type="submit" disabled={busy}>{busy ? t("loading") : t("save")}</Button>
-        <Button type="button" variant="outline" onClick={onCancel}>{t("cancel")}</Button>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row">
+        <Button type="submit" className="w-full sm:w-auto" disabled={busy}>{busy ? t("loading") : t("save")}</Button>
+        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onCancel}>{t("cancel")}</Button>
       </div>
     </form>
   );

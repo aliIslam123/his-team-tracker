@@ -48,7 +48,7 @@ export default function ComparisonPage() {
       ) : (
         <div className="space-y-3">
           {/* cards: one per hospital, easy to scan on mobile */}
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2 xl:hidden">
             {data.map((h) => (
               <div key={h.hospital_id} className="rounded-lg border bg-card p-4">
                 <div className="mb-3 flex items-start justify-between gap-2">
@@ -109,8 +109,8 @@ export default function ComparisonPage() {
           </div>
 
           {/* full table for the big screen */}
-          <div className="hidden overflow-x-auto rounded-lg border bg-card lg:block">
-            <table className="w-full text-sm">
+          <div className="hidden overflow-x-auto rounded-lg border bg-card xl:block">
+            <table className="min-w-[900px] text-sm">
               <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
                 <tr>
                   <th className="p-3 text-start">{t("hospital")}</th>

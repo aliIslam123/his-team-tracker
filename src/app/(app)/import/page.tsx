@@ -214,7 +214,7 @@ export default function ImportPage() {
       <Card>
         <CardHeader><CardTitle>{t("import_upload")}</CardTitle></CardHeader>
         <CardContent className="space-y-2">
-          <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" aria-label={t("import_upload")} disabled={parsing || importing}
+          <input ref={fileRef} className="w-full min-w-0 text-sm" type="file" accept=".csv,.xlsx,.xls" aria-label={t("import_upload")} disabled={parsing || importing}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
           <p className="text-xs text-muted-foreground">{t("import_help")}</p>
           <p className="text-xs text-muted-foreground">{t("import_sensitive_note")}</p>
@@ -251,7 +251,7 @@ export default function ImportPage() {
             <CardHeader><CardTitle>{t("import_preview")}</CardTitle></CardHeader>
             <CardContent>
               <div className="max-h-96 overflow-auto">
-                <table className="w-full text-sm">
+                <table className="min-w-[640px] text-sm">
                   <thead className="sticky top-0 bg-card">
                     <tr className="border-b text-muted-foreground">
                       <th className="p-2 text-start">{t("full_name")}</th>
@@ -275,11 +275,11 @@ export default function ImportPage() {
                 </table>
               </div>
               {parsed.rows.length > 300 && <p className="pt-2 text-xs text-muted-foreground">{t("import_preview_limited")}</p>}
-              <div className="mt-4 flex gap-2">
-                <Button onClick={confirmImport} disabled={importing || toImport.length === 0}>
+              <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row">
+                <Button className="w-full sm:w-auto" onClick={confirmImport} disabled={importing || toImport.length === 0}>
                   {importing ? t("loading") : `${t("import_confirm")} (${toImport.length})`}
                 </Button>
-                <Button variant="outline" onClick={() => { setParsed(null); if (fileRef.current) fileRef.current.value = ""; }} disabled={importing}>{t("cancel")}</Button>
+                <Button className="w-full sm:w-auto" variant="outline" onClick={() => { setParsed(null); if (fileRef.current) fileRef.current.value = ""; }} disabled={importing}>{t("cancel")}</Button>
               </div>
             </CardContent>
           </Card>

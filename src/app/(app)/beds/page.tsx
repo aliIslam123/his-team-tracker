@@ -47,7 +47,7 @@ const DATE_TONE: Record<DateTone, string> = {
 /* Small pieces                                                        */
 /* ------------------------------------------------------------------ */
 
-function TaskBox({ done, label, bedLabel, onToggle }: { done: boolean; label: string; bedLabel: string; onToggle: () => void }) {
+function TaskBox({ done, label, bedLabel, onToggle, disabled }: { done: boolean; label: string; bedLabel: string; onToggle: () => void; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -56,6 +56,7 @@ function TaskBox({ done, label, bedLabel, onToggle }: { done: boolean; label: st
       aria-label={`${label} - ${bedLabel}`}
       title={label}
       onClick={onToggle}
+      disabled={disabled}
       className={cn(
         "inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         done ? "border-transparent bg-success text-white" : "border-input bg-background hover:bg-accent"
@@ -66,16 +67,17 @@ function TaskBox({ done, label, bedLabel, onToggle }: { done: boolean; label: st
   );
 }
 
-function TaskChip({ done, label, bedLabel, onToggle }: { done: boolean; label: string; bedLabel: string; onToggle: () => void }) {
+function TaskChip({ done, label, bedLabel, onToggle, disabled }: { done: boolean; label: string; bedLabel: string; onToggle: () => void; disabled?: boolean }) {
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={done}
       aria-label={`${label} - ${bedLabel}`}
+      disabled={disabled}
       onClick={onToggle}
       className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         done ? "border-transparent bg-success text-white" : "border-input bg-background hover:bg-accent"
       )}
     >
@@ -85,19 +87,20 @@ function TaskChip({ done, label, bedLabel, onToggle }: { done: boolean; label: s
   );
 }
 
-function DateInput({ value, today, label, onChange }: { value: string | null; today: string; label: string; onChange: (v: string | null) => void }) {
+function DateInput({ value, today, label, onChange, disabled }: { value: string | null; today: string; label: string; onChange: (v: string | null) => void; disabled?: boolean }) {
   return (
     <input
       type="date"
       value={value ?? ""}
       aria-label={label}
+        disabled={disabled}
       onChange={(e) => onChange(e.target.value || null)}
-      className={cn("h-8 w-36 rounded-md border border-input bg-background px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", DATE_TONE[dateTone(value, today)])}
+        className={cn("h-10 w-36 rounded-md border border-input bg-background px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8", DATE_TONE[dateTone(value, today)])}
     />
   );
 }
 
-function GroupTools({ bed, group, onToday, onToggleAll }: { bed: BedRecord; group: TaskGroup; onToday: () => void; onToggleAll: () => void }) {
+function GroupTools({ bed, group, onToday, onToggleAll, disabled }: { bed: BedRecord; group: TaskGroup; onToday: () => void; onToggleAll: () => void; disabled?: boolean }) {
   const { t } = useLanguage();
   const p = groupProgress(bed, group);
   const complete = p.done === p.total;
@@ -107,10 +110,10 @@ function GroupTools({ bed, group, onToday, onToggleAll }: { bed: BedRecord; grou
       <span className={cn("rounded-full px-2 py-0.5 text-xs tabular-nums", complete ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300" : "bg-secondary text-secondary-foreground")}>
         {p.done}/{p.total}
       </span>
-      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={t("beds_set_today")} aria-label={t("beds_set_today")} onClick={onToday}>
+      <Button type="button" variant="ghost" size="icon" className="h-10 w-10 sm:h-7 sm:w-7" title={t("beds_set_today")} aria-label={t("beds_set_today")} disabled={disabled} onClick={onToday}>
         <CalendarCheck className="h-4 w-4" />
       </Button>
-      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" title={allLabel} aria-label={allLabel} onClick={onToggleAll}>
+      <Button type="button" variant="ghost" size="icon" className="h-10 w-10 sm:h-7 sm:w-7" title={allLabel} aria-label={allLabel} disabled={disabled} onClick={onToggleAll}>
         {complete ? <RotateCcw className="h-4 w-4" /> : <CheckCheck className="h-4 w-4" />}
       </Button>
     </div>
@@ -137,7 +140,7 @@ function parseHisNotes(notes: string) {
   return { bedCode, status, los, hasVent, hasMonitor, other: other.join(" · ") };
 }
 
-function BedIdentity({ bed }: { bed: BedRecord }) {
+function BedIdentity({ bed, onEdit }: { bed: BedRecord; onEdit?: () => void }) {
   const { t } = useLanguage();
   const parsed = bed.notes ? parseHisNotes(bed.notes) : null;
   const isOccupied = parsed?.status?.toLowerCase() === "occupied" || !!bed.patient_name;
@@ -172,9 +175,22 @@ function BedIdentity({ bed }: { bed: BedRecord }) {
           )}
         </div>
 
-        <p className={cn("text-sm font-medium leading-snug", !bed.patient_name && "italic text-muted-foreground")}>
-          {bed.patient_name || t("beds_no_patient")}
-        </p>
+        {onEdit ? (
+          <button
+            type="button"
+            className={cn("group flex max-w-full items-center gap-1 text-start text-sm font-medium leading-snug hover:text-primary", !bed.patient_name && "italic text-muted-foreground")}
+            aria-label={`${t("beds_edit_name")} - ${t("beds_bed_label").replace("{n}", String(bed.bed_no))}`}
+            title={t("beds_edit_name")}
+            onClick={onEdit}
+          >
+            <span className="truncate">{bed.patient_name || t("beds_no_patient")}</span>
+            <Pencil className="h-3.5 w-3.5 shrink-0 opacity-60 group-hover:opacity-100" aria-hidden />
+          </button>
+        ) : (
+          <p className={cn("text-sm font-medium leading-snug", !bed.patient_name && "italic text-muted-foreground")}>
+            {bed.patient_name || t("beds_no_patient")}
+          </p>
+        )}
 
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           {bed.owner_name && (
@@ -236,6 +252,7 @@ export default function BedsPage() {
   const [importOpen, setImportOpen] = useState(false);
   const [confirm, setConfirm] = useState<{ kind: "discharge" | "delete"; bed: BedRecord } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState<TaskGroup | null>(null);
 
   const pickOwner = (v: string) => {
     setOwner(v);
@@ -290,6 +307,10 @@ export default function BedsPage() {
     nurses: scoped.filter((b) => isGroupComplete(b, "nurse")).length,
     stale: scoped.filter((b) => isBedStale(b, today)).length,
   }), [scoped, today]);
+  const taskProgress = useMemo(() => ({
+    doctor: list.reduce((count, bed) => count + tasksOf("doctor").filter((task) => bed.tasks[task.key]).length, 0),
+    nurse: list.reduce((count, bed) => count + tasksOf("nurse").filter((task) => bed.tasks[task.key]).length, 0),
+  }), [list]);
 
   /* ---------- writes (optimistic: the box changes instantly, rolls back on error) ---------- */
 
@@ -322,6 +343,20 @@ export default function BedsPage() {
   const toggleGroup = (bed: BedRecord, group: TaskGroup) => {
     const complete = isGroupComplete(bed, group);
     return setTasks(bed, Object.fromEntries(tasksOf(group).map((d) => [d.key, !complete])));
+  };
+  const toggleVisibleGroup = async (group: TaskGroup) => {
+    if (!canEdit || bulkBusy) return;
+    const tasks = tasksOf(group);
+    const complete = list.length > 0 && list.every((bed) => tasks.every((task) => bed.tasks[task.key]));
+    setBulkBusy(group);
+    try {
+      await Promise.all(list.map((bed) => setTasks(
+        bed,
+        Object.fromEntries(tasks.map((task) => [task.key, !complete]))
+      )));
+    } finally {
+      setBulkBusy(null);
+    }
   };
   const setDate = (bed: BedRecord, field: DateField, value: string | null) => {
     if (!canEdit) return Promise.resolve();
@@ -356,8 +391,9 @@ export default function BedsPage() {
   if (error) return <p className="p-4 text-destructive">{t("error")}</p>;
 
   const bedLabel = (b: BedRecord) => t("beds_bed_label").replace("{n}", String(b.bed_no));
-  const editButton = (b: BedRecord) => !canEdit ? null : (
-    <Button type="button" variant="ghost" size="icon" className="h-8 w-8" title={t("edit")} aria-label={`${t("edit")} - ${bedLabel(b)}`} onClick={() => setDialog({ bed: b })}>
+  const editBed = (bed: BedRecord) => setDialog({ bed });
+  const editButton = (bed: BedRecord) => !canEdit ? null : (
+    <Button type="button" variant="ghost" size="icon" className="h-10 w-10 sm:h-8 sm:w-8" title={t("edit")} aria-label={`${t("edit")} - ${bedLabel(bed)}`} onClick={() => editBed(bed)}>
       <Pencil className="h-4 w-4" />
     </Button>
   );
@@ -391,19 +427,49 @@ export default function BedsPage() {
           </div>
 
           <Card>
-            <CardContent className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("beds_search_ph")} aria-label={t("search")} />
-              <select className={SELECT_CLASS} value={activeOwner} onChange={(e) => pickOwner(e.target.value)} aria-label={t("beds_owner")}>
-                <option value="">{t("beds_all_owners")}</option>
-                {owners.map((o) => <option key={o} value={o}>{o}</option>)}
-              </select>
-              <select className={SELECT_CLASS} value={location} onChange={(e) => setLocation(e.target.value)} aria-label={t("beds_location")}>
-                <option value="">{t("beds_all_locations")}</option>
-                {locations.map((l) => <option key={l} value={l}>{l}</option>)}
-              </select>
-              <select className={SELECT_CLASS} value={status} onChange={(e) => setStatus(e.target.value as BedStatusFilter)} aria-label={t("status")}>
-                {BED_STATUS_FILTERS.map((s) => <option key={s} value={s}>{t(`beds_status_${s}`)}</option>)}
-              </select>
+            <CardContent className="space-y-3 p-4">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("beds_search_ph")} aria-label={t("search")} />
+                <select className={SELECT_CLASS} value={activeOwner} onChange={(e) => pickOwner(e.target.value)} aria-label={t("beds_owner")}>
+                  <option value="">{t("beds_all_owners")}</option>
+                  {owners.map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+                <select className={SELECT_CLASS} value={location} onChange={(e) => setLocation(e.target.value)} aria-label={t("beds_location")}>
+                  <option value="">{t("beds_all_locations")}</option>
+                  {locations.map((l) => <option key={l} value={l}>{l}</option>)}
+                </select>
+                <select className={SELECT_CLASS} value={status} onChange={(e) => setStatus(e.target.value as BedStatusFilter)} aria-label={t("status")}>
+                  {BED_STATUS_FILTERS.map((s) => <option key={s} value={s}>{t(`beds_status_${s}`)}</option>)}
+                </select>
+              </div>
+              <div className="flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-muted-foreground">
+                  {t("beds_bulk_scope").replace("{n}", String(list.length))}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {GROUPS.map(({ group }) => {
+                    const taskCount = tasksOf(group).length * list.length;
+                    const doneCount = taskProgress[group];
+                    const complete = taskCount > 0 && doneCount === taskCount;
+                    const groupLabel = t(`beds_group_${group}`);
+                    const actionLabel = t(complete ? "beds_bulk_clear" : "beds_bulk_complete").replace("{group}", groupLabel);
+                    return (
+                      <Button
+                        key={group}
+                        type="button"
+                        size="sm"
+                        variant={complete ? "secondary" : "outline"}
+                        disabled={!canEdit || list.length === 0 || bulkBusy !== null}
+                        onClick={() => void toggleVisibleGroup(group)}
+                      >
+                        {bulkBusy === group ? <RefreshCw className="h-4 w-4 animate-spin" /> : complete ? <RotateCcw className="h-4 w-4" /> : <CheckCheck className="h-4 w-4" />}
+                        {actionLabel}
+                        <span className="tabular-nums text-muted-foreground">({doneCount}/{taskCount})</span>
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
             </CardContent>
           </Card>
 
@@ -412,7 +478,7 @@ export default function BedsPage() {
           ) : (
             <>
               {/* desktop: one dense row per bed, like the old sheet */}
-              <div className="hidden max-h-[calc(100vh-15rem)] overflow-auto rounded-lg border bg-card md:block">
+              <div className="hidden max-h-[calc(100vh-15rem)] overflow-auto rounded-lg border bg-card xl:block">
                 <table className="w-full min-w-max border-collapse text-sm">
                   <thead className="text-xs">
                     <tr>
@@ -431,18 +497,18 @@ export default function BedsPage() {
                   <tbody>
                     {list.map((bed) => (
                       <tr key={bed.id} className="group border-t">
-                        <td className="sticky start-0 z-10 bg-card p-2 align-top group-hover:bg-muted"><BedIdentity bed={bed} /></td>
+                        <td className="sticky start-0 z-10 bg-card p-2 align-top group-hover:bg-muted"><BedIdentity bed={bed} onEdit={canEdit ? () => editBed(bed) : undefined} /></td>
                         {GROUPS.map(({ group, dateField }) => (
                           <Fragment key={group}>
                             <td className="border-s p-2 align-top">
                               <div className="space-y-1">
-                                <DateInput value={bed[dateField]} today={today} label={`${t("beds_edit_date")} - ${t(`beds_group_${group}`)} - ${bedLabel(bed)}`} onChange={(v) => setDate(bed, dateField, v)} />
-                                <GroupTools bed={bed} group={group} onToday={() => setDate(bed, dateField, today)} onToggleAll={() => toggleGroup(bed, group)} />
+                                <DateInput value={bed[dateField]} today={today} label={`${t("beds_edit_date")} - ${t(`beds_group_${group}`)} - ${bedLabel(bed)}`} disabled={!canEdit} onChange={(v) => setDate(bed, dateField, v)} />
+                                <GroupTools bed={bed} group={group} disabled={!canEdit} onToday={() => setDate(bed, dateField, today)} onToggleAll={() => toggleGroup(bed, group)} />
                               </div>
                             </td>
                             {tasksOf(group).map((task) => (
                               <td key={task.key} className="px-1 py-2 text-center align-middle group-hover:bg-muted/60">
-                                <TaskBox done={!!bed.tasks[task.key]} label={task.label} bedLabel={bedLabel(bed)} onToggle={() => toggleTask(bed, task.key)} />
+                                <TaskBox done={!!bed.tasks[task.key]} label={task.label} bedLabel={bedLabel(bed)} disabled={!canEdit} onToggle={() => toggleTask(bed, task.key)} />
                               </td>
                             ))}
                           </Fragment>
@@ -455,12 +521,12 @@ export default function BedsPage() {
               </div>
 
               {/* mobile: one card per bed */}
-              <div className="space-y-3 md:hidden">
+              <div className="space-y-3 xl:hidden">
                 {list.map((bed) => (
                   <Card key={bed.id}>
                     <CardContent className="space-y-4 p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <BedIdentity bed={bed} />
+                        <BedIdentity bed={bed} onEdit={canEdit ? () => editBed(bed) : undefined} />
                         {editButton(bed)}
                       </div>
                       {GROUPS.map(({ group, dateField }) => (
@@ -468,13 +534,13 @@ export default function BedsPage() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="text-sm font-semibold">{t(`beds_group_${group}`)}</h3>
                             <div className="flex flex-wrap items-center gap-2">
-                              <DateInput value={bed[dateField]} today={today} label={`${t("beds_edit_date")} - ${t(`beds_group_${group}`)}`} onChange={(v) => setDate(bed, dateField, v)} />
-                              <GroupTools bed={bed} group={group} onToday={() => setDate(bed, dateField, today)} onToggleAll={() => toggleGroup(bed, group)} />
+                              <DateInput value={bed[dateField]} today={today} label={`${t("beds_edit_date")} - ${t(`beds_group_${group}`)}`} disabled={!canEdit} onChange={(v) => setDate(bed, dateField, v)} />
+                              <GroupTools bed={bed} group={group} disabled={!canEdit} onToday={() => setDate(bed, dateField, today)} onToggleAll={() => toggleGroup(bed, group)} />
                             </div>
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {tasksOf(group).map((task) => (
-                              <TaskChip key={task.key} done={!!bed.tasks[task.key]} label={task.label} bedLabel={bedLabel(bed)} onToggle={() => toggleTask(bed, task.key)} />
+                              <TaskChip key={task.key} done={!!bed.tasks[task.key]} label={task.label} bedLabel={bedLabel(bed)} disabled={!canEdit} onToggle={() => toggleTask(bed, task.key)} />
                             ))}
                           </div>
                         </section>

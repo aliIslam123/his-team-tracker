@@ -103,13 +103,13 @@ export default function NotificationsPage() {
             <ul className="divide-y">
               {items.map((n) => (
                 <li key={n.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div className={n.is_read ? "opacity-70" : ""}>
+                  <div className={`min-w-0 flex-1 ${n.is_read ? "opacity-70" : ""}`}>
                     <p className="font-medium">
                       {n.link ? (
                         <Link href={n.link} onClick={() => { if (!n.is_read) getRepo().markNotificationRead(n.id).catch(() => {}); }} className="hover:underline">{n.title}</Link>
                       ) : n.title}
                     </p>
-                    <p className="text-sm text-muted-foreground">{n.body}</p>
+                    <p className="break-words text-sm text-muted-foreground">{n.body}</p>
                     <p className="text-xs text-muted-foreground">{formatDateTime(n.created_at, lang)}</p>
                   </div>
                   <div className="flex items-center gap-2">

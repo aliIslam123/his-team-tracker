@@ -72,10 +72,10 @@ export default function StaffProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">{staff.full_name.charAt(0)}</div>
-          <div>
-            <h1 className="text-xl font-bold">{staff.full_name}</h1>
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">{staff.full_name.charAt(0)}</div>
+          <div className="min-w-0">
+            <h1 className="break-words text-xl font-bold">{staff.full_name}</h1>
             <p className="text-sm text-muted-foreground">
               {staff.job_type}
               {staff.assignee?.full_name ? ` · ${t("assignee")}: ${staff.assignee.full_name}` : ""}
@@ -95,7 +95,7 @@ export default function StaffProfilePage() {
 
       <Card>
         <CardContent className="grid grid-cols-2 gap-4 pt-6 md:grid-cols-4">
-          <div><p className="text-xs text-muted-foreground">{t("his_user_id")}</p><p className="font-medium" dir="ltr">{staff.his_user_id || "-"}</p></div>
+          <div className="min-w-0"><p className="text-xs text-muted-foreground">{t("his_user_id")}</p><p className="break-all font-medium" dir="ltr">{staff.his_user_id || "-"}</p></div>
           <div><p className="text-xs text-muted-foreground">{t("department")}</p><p className="font-medium">{dept}</p></div>
           <div><p className="text-xs text-muted-foreground">{t("status")}</p><RegistrationBadge status={staff.registration_status} /></div>
           <div><p className="text-xs text-muted-foreground">{t("score")}</p><ScoreBadge score={staff.manual_score} /></div>

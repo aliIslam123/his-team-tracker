@@ -11,7 +11,7 @@ import { useLoad } from "@/hooks/use-load";
 import { getRepo } from "@/lib/repo";
 import { formatDate, todayISO } from "@/lib/format";
 import { errorKey } from "@/lib/errors";
-import type { FollowupStatus } from "@/lib/types";
+import type { FollowupRecord, FollowupStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const OPEN: FollowupStatus[] = ["pending", "scheduled", "in_progress"];
@@ -57,6 +57,15 @@ export default function FollowupsPage() {
     }
   };
 
+  const actionsFor = (f: FollowupRecord, open: boolean) => (
+    <div className="flex flex-wrap gap-2">
+      {canAct && open && <Button size="sm" onClick={() => setStatus(f.id, "completed")}>{t("mark_done")}</Button>}
+      {canAct && open && <Button size="sm" variant="outline" onClick={() => setStatus(f.id, "cancelled")}>{t("cancel_followup")}</Button>}
+      {canAct && !open && <Button size="sm" variant="outline" onClick={() => setStatus(f.id, "scheduled")}>{t("reopen")}</Button>}
+      {formHref && <Link href={formHref}><Button size="sm" variant="secondary">{t("evaluate")}</Button></Link>}
+    </div>
+  );
+
   if (loading) return <Loading />;
   if (error) return <p className="p-4 text-destructive">{t("error")}</p>;
 
@@ -71,7 +80,7 @@ export default function FollowupsPage() {
             role="tab"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", tab === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
+            className={cn("min-h-11 rounded-full border px-4 py-1.5 text-sm", tab === k ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent")}
           >
             {t(`fu_tab_${k}`)} <span className="tabular-nums opacity-80">({counts[k]})</span>
           </button>
@@ -80,8 +89,27 @@ export default function FollowupsPage() {
       <Card>
         <CardContent className="pt-6">
           {list.length === 0 ? <EmptyState /> : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <>
+              <div className="space-y-3 xl:hidden">
+                {list.map((f) => {
+                  const open = OPEN.includes(f.status);
+                  return (
+                    <article key={f.id} className="rounded-lg border bg-card p-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <Link href={`/staff/${f.staff_member_id}`} className="break-words font-semibold hover:underline">{f.staff_name}</Link>
+                          <p className="mt-1 text-sm text-muted-foreground">{formatDate(f.due_date, lang)}</p>
+                        </div>
+                        <FollowupStatusBadge status={f.status} overdue={f.due_date < today} />
+                      </div>
+                      {f.notes && <p className="mt-3 break-words border-t pt-3 text-sm text-muted-foreground">{f.notes}</p>}
+                      <div className="mt-3 border-t pt-3">{actionsFor(f, open)}</div>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="hidden overflow-x-auto xl:block">
+              <table className="min-w-[760px] text-sm">
                 <thead>
                   <tr className="border-b text-muted-foreground">
                     <th className="p-2 text-start">{t("full_name")}</th>
@@ -100,20 +128,14 @@ export default function FollowupsPage() {
                         <td className="whitespace-nowrap p-2">{formatDate(f.due_date, lang)}</td>
                         <td className="p-2 text-muted-foreground">{f.notes || "-"}</td>
                         <td className="p-2"><FollowupStatusBadge status={f.status} overdue={f.due_date < today} /></td>
-                        <td className="p-2">
-                          <div className="flex flex-wrap gap-1">
-                            {canAct && open && <Button size="sm" onClick={() => setStatus(f.id, "completed")}>{t("mark_done")}</Button>}
-                            {canAct && open && <Button size="sm" variant="outline" onClick={() => setStatus(f.id, "cancelled")}>{t("cancel_followup")}</Button>}
-                            {canAct && !open && <Button size="sm" variant="outline" onClick={() => setStatus(f.id, "scheduled")}>{t("reopen")}</Button>}
-                            {formHref && <Link href={formHref}><Button size="sm" variant="secondary">{t("evaluate")}</Button></Link>}
-                          </div>
-                        </td>
+                        <td className="p-2">{actionsFor(f, open)}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

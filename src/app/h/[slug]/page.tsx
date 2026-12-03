@@ -339,7 +339,7 @@ export default function HospitalEvaluationPage() {
                     <ul className="max-h-56 divide-y overflow-y-auto rounded-lg border" role="listbox">
                       {staffResults.map((s) => (
                         <li key={s.id}>
-                          <button type="button" className="w-full p-2 text-start hover:bg-muted" onClick={() => pickStaff(s)}>
+                          <button type="button" className="min-h-11 w-full p-2 text-start hover:bg-muted" onClick={() => pickStaff(s)}>
                             <span className="font-medium">{s.full_name}</span>
                             <span className="ms-2 text-xs text-muted-foreground">{s.job_type}{s.his_user_id ? ` · ${s.his_user_id}` : ""}</span>
                           </button>
@@ -406,7 +406,7 @@ export default function HospitalEvaluationPage() {
                     key={String(v)}
                     aria-pressed={followup === v}
                     onClick={() => setFollowup(v)}
-                    className={cn("flex-1 rounded-lg border p-2 text-sm", followup === v ? "border-primary bg-primary/10" : "border-border")}
+                    className={cn("min-h-11 flex-1 rounded-lg border p-2 text-sm", followup === v ? "border-primary bg-primary/10" : "border-border")}
                   >
                     {v ? t("yes") : t("no")}
                   </button>

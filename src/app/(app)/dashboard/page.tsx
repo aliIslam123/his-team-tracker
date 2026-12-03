@@ -103,11 +103,11 @@ export default function DashboardPage() {
                 <ul className="divide-y text-sm">
                   {openFollowups.slice(0, 6).map((f) => (
                     <li key={f.id} className="flex items-center justify-between gap-2 py-2">
-                      <div>
-                        <Link href={`/staff/${f.staff_member_id}`} className="font-medium hover:underline">{f.staff_name}</Link>
+                      <div className="min-w-0">
+                        <Link href={`/staff/${f.staff_member_id}`} className="break-words font-medium hover:underline">{f.staff_name}</Link>
                         <p className="text-xs text-muted-foreground">{formatDate(f.due_date, lang)}</p>
                       </div>
-                      <FollowupStatusBadge status={f.status} overdue={f.due_date < today} />
+                      <span className="shrink-0"><FollowupStatusBadge status={f.status} overdue={f.due_date < today} /></span>
                     </li>
                   ))}
                 </ul>
@@ -124,9 +124,9 @@ export default function DashboardPage() {
               {myBeds.length === 0 ? <EmptyState /> : (
                 <ul className="divide-y text-sm">
                   {myBeds.slice(0, 8).map((b) => (
-                    <li key={b.id} className="flex items-center justify-between gap-2 py-2">
+                    <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <span className="font-medium">{b.location} / {b.bed_no}</span>
-                      <span className="text-xs text-muted-foreground">{b.patient_name?.trim() || t("beds_no_patient")}</span>
+                      <span className="min-w-0 break-words text-xs text-muted-foreground">{b.patient_name?.trim() || t("beds_no_patient")}</span>
                     </li>
                   ))}
                 </ul>
@@ -249,11 +249,11 @@ export default function DashboardPage() {
               <ul className="divide-y text-sm">
                 {openFollowups.slice(0, 6).map((f) => (
                   <li key={f.id} className="flex items-center justify-between gap-2 py-2">
-                    <div>
-                      <Link href={`/staff/${f.staff_member_id}`} className="font-medium hover:underline">{f.staff_name}</Link>
+                    <div className="min-w-0">
+                      <Link href={`/staff/${f.staff_member_id}`} className="break-words font-medium hover:underline">{f.staff_name}</Link>
                       <p className="text-xs text-muted-foreground">{formatDate(f.due_date, lang)}</p>
                     </div>
-                    <FollowupStatusBadge status={f.status} overdue={f.due_date < today} />
+                    <span className="shrink-0"><FollowupStatusBadge status={f.status} overdue={f.due_date < today} /></span>
                   </li>
                 ))}
               </ul>
@@ -271,8 +271,8 @@ export default function DashboardPage() {
               <ul className="divide-y text-sm">
                 {openEscalations.slice(0, 5).map((e) => (
                   <li key={e.id} className="flex items-center justify-between gap-2 py-2">
-                    <Link href={`/escalations/${e.id}`} className="font-medium hover:underline">{e.staff_name}</Link>
-                    <EscalationStatusBadge status={e.status} />
+                    <Link href={`/escalations/${e.id}`} className="min-w-0 break-words font-medium hover:underline">{e.staff_name}</Link>
+                    <span className="shrink-0"><EscalationStatusBadge status={e.status} /></span>
                   </li>
                 ))}
               </ul>
